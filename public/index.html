@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevDock</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/xterm.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <header class="brand">
+      <img src="/icon.svg" alt="" width="22" height="22">
+      <span>DevDock</span>
+      <button id="btn-new" class="icon-btn" title="New terminal (Alt+N)" aria-label="New terminal">＋</button>
+    </header>
+
+    <ul id="list" class="list"></ul>
+
+    <div class="bulk">
+      <button id="btn-restart-all" class="ghost">↻ Restart all</button>
+      <button id="btn-stop-all" class="ghost">■ Stop all</button>
+    </div>
+
+    <footer class="side-foot">
+      <label class="check">
+        <input type="checkbox" id="opt-stop-on-close">
+        <span>Stop scripts when this window closes</span>
+      </label>
+      <button id="btn-quit" class="ghost danger">Quit DevDock</button>
+    </footer>
+  </aside>
+
+  <main class="main">
+    <section id="empty" class="empty" hidden>
+      <h1>No terminals yet</h1>
+      <p>Add a folder and the command you run there — usually <code>npm run dev</code>.
+         DevDock keeps it running, restarts it on demand, and brings it back next time you launch.</p>
+      <button id="btn-new-empty" class="primary">＋ Add a terminal</button>
+    </section>
+
+    <section id="detail" class="detail" hidden>
+      <header class="bar">
+        <div class="bar-title">
+          <h1 id="d-name"></h1>
+          <div class="meta">
+            <span id="d-status" class="pill"></span>
+            <span id="d-meta"></span>
+            <a id="d-url" target="_blank" rel="noopener" hidden></a>
+          </div>
+          <div class="sub"><code id="d-command"></code> <span class="dim">in</span> <code id="d-cwd"></code></div>
+        </div>
+        <div class="actions">
+          <button id="btn-restart" class="primary" title="Kill and restart (Alt+R)">↻ Restart</button>
+          <button id="btn-toggle" title="Start / stop (Alt+S)"></button>
+          <div class="menu">
+            <button id="btn-more" class="icon-btn" aria-haspopup="true" aria-label="More actions">⋯</button>
+            <div id="more" class="menu-pop" hidden>
+              <button data-act="edit">Edit…</button>
+              <button data-act="shell">Open bash here (Windows Terminal)</button>
+              <button data-act="editor">Open folder in VS Code</button>
+              <button data-act="log">Open full log file</button>
+              <button data-act="clear">Clear output</button>
+              <hr>
+              <button data-act="delete" class="danger">Remove terminal…</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="terms" class="terms"></div>
+
+      <form id="stdin" class="stdin" autocomplete="off">
+        <span class="prompt">stdin ›</span>
+        <input id="stdin-input" placeholder="Send a line to the running script (Enter to send)">
+      </form>
+    </section>
+
+    <div id="banner" class="banner" hidden></div>
+  </main>
+
+  <dialog id="dlg">
+    <form id="dlg-form" method="dialog">
+      <h2 id="dlg-title">New terminal</h2>
+
+      <label>Folder
+        <input name="cwd" list="dirs" required spellcheck="false" placeholder="~/code/my-app  or  C:\code\my-app">
+        <datalist id="dirs"></datalist>
+        <small id="cwd-hint" class="hint"></small>
+      </label>
+
+      <label>Command
+        <input name="command" required spellcheck="false" placeholder="npm run dev">
+        <div id="scripts" class="chips"></div>
+      </label>
+
+      <label>Name
+        <input name="name" placeholder="Defaults to folder · script">
+      </label>
+
+      <label><span>Restart when files change <span class="dim">(optional)</span></span>
+        <input name="watch" spellcheck="false" placeholder="e.g.  src, server   — comma-separated, relative to the folder">
+        <small class="hint">Use this for scripts that don't reload themselves. node_modules, .git and build folders are ignored.</small>
+      </label>
+
+      <label class="check" id="start-row">
+        <input type="checkbox" name="start" checked>
+        <span>Start it now</span>
+      </label>
+
+      <p id="dlg-error" class="error" hidden></p>
+
+      <div class="dlg-actions">
+        <button type="button" id="dlg-cancel" class="ghost">Cancel</button>
+        <button type="submit" class="primary" id="dlg-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="dlg-actions">
+        <button value="no" class="ghost">Cancel</button>
+        <button value="yes" class="primary danger-fill" id="confirm-yes">Remove</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="overlay" class="overlay" hidden>
+    <div>
+      <h1>DevDock has stopped</h1>
+      <p>Your terminals are saved. Launch DevDock again to bring them back.</p>
+    </div>
+  </div>
+
+  <script src="/vendor/xterm.js"></script>
+  <script src="/vendor/addon-fit.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
