@@ -646,6 +646,15 @@ async function route(req, res, url) {
       rt(id).buffer = '';
       broadcast('clear', { id });
       return json(res, 200, { ok: true });
+    case 'clear-log': {
+      // The write stream uses append mode, so it keeps writing at the new end.
+      const file = path.join(LOG_DIR, `${id}.log`);
+      await fs.promises.truncate(file).catch(() => {});
+      await fs.promises.rm(`${file}.1`, { force: true });
+      rt(id).buffer = '';
+      broadcast('clear', { id });
+      return json(res, 200, { ok: true });
+    }
     case 'input': {
       const r = rt(id);
       if (!r.child) return json(res, 409, { error: 'Not running' });

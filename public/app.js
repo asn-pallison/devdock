@@ -141,11 +141,25 @@ function renderList() {
     name.className = 'name';
     name.textContent = t.name;
 
-    const quick = document.createElement('button');
-    quick.className = 'quick icon-btn';
-    quick.textContent = '↻';
-    quick.title = 'Restart';
-    quick.addEventListener('click', (e) => { e.stopPropagation(); act(t.id, 'restart'); });
+    const live = t.status === 'running' || t.status === 'stopping';
+    const quick = document.createElement('span');
+    quick.className = 'quick';
+
+    const restartBtn = document.createElement('button');
+    restartBtn.className = 'icon-btn';
+    restartBtn.textContent = '↻';
+    restartBtn.title = 'Restart';
+    restartBtn.disabled = t.status === 'stopping';
+    restartBtn.addEventListener('click', (e) => { e.stopPropagation(); act(t.id, 'restart'); });
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'icon-btn';
+    toggleBtn.textContent = live ? '■' : '▶';
+    toggleBtn.title = live ? 'Stop' : 'Start';
+    toggleBtn.disabled = t.status === 'stopping';
+    toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); act(t.id, live ? 'stop' : 'start'); });
+
+    quick.append(restartBtn, toggleBtn);
 
     const cmd = document.createElement('span');
     cmd.className = 'cmd';
@@ -379,10 +393,11 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-function confirmDialog(text) {
+function confirmDialog(text, yesLabel = 'Remove') {
   return new Promise((resolve) => {
     const d = $('#confirm');
     $('#confirm-text').textContent = text;
+    $('#confirm-yes').textContent = yesLabel;
     d.addEventListener('close', () => resolve(d.returnValue === 'yes'), { once: true });
     d.returnValue = '';
     d.showModal();
@@ -423,6 +438,11 @@ more.addEventListener('click', async (e) => {
     case 'editor': return act(t.id, 'open-editor');
     case 'log': return window.open(`/api/terminals/${t.id}/log`, '_blank');
     case 'clear': return act(t.id, 'clear');
+    case 'clear-log':
+      if (await confirmDialog(`Clear the output and delete the saved log for “${t.name}”?`, 'Clear')) {
+        act(t.id, 'clear-log');
+      }
+      return;
     case 'delete':
       if (await confirmDialog(`Remove “${t.name}”? Its script will be stopped and its log deleted.`)) {
         api('DELETE', `/api/terminals/${t.id}`).catch(showError);

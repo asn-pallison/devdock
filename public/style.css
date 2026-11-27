@@ -91,7 +91,8 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .item.selected { background: #1f2a3a; border-color: #2f4a6e; }
 .item .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item .cmd { grid-column: 2 / 4; color: var(--dim); font-family: var(--mono); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item .quick { opacity: 0; padding: 0 7px; font-size: 13px; }
+.item .quick { opacity: 0; display: flex; gap: 2px; }
+.item .quick .icon-btn { padding: 0 7px; font-size: 13px; }
 .item:hover .quick, .item.selected .quick { opacity: 1; }
 .item[draggable="true"] { user-select: none; }
 .item.drag-over { border-top: 2px solid var(--accent); }
