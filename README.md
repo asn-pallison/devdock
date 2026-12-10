@@ -4,7 +4,8 @@ Keep your `npm run …` dev scripts running in one window, restart any of them w
 one click, and get the same set back the next time you launch.
 
 - **Runs in WSL, shows on Windows.** A small Node server in WSL runs each script with
-  `bash -lc` in the right folder. The UI opens in an Edge app window on Windows.
+  `bash -lc` in the right folder. The UI opens in an Edge or Chrome app window on
+  Windows.
 - **Restart kills the whole tree.** Each script gets its own process group. Restart
   sends SIGTERM to npm → sh → node → any child processes, waits for them to exit
   (SIGKILL after 5 s), then starts the script again. Ports are free before the new
@@ -56,3 +57,20 @@ WSL terminal.
   not reliably on `/mnt/c/…`.
 - The server listens on `127.0.0.1:4280` only and rejects requests from other origins.
   Set `DEVDOCK_PORT` / `DEVDOCK_HOME` to change the port or the data folder.
+
+## Settings
+
+The Start Menu shortcut does not read `~/.bashrc`. Put settings in
+`~/.devdock/settings.env`, one `KEY=value` per line:
+
+```bash
+DEVDOCK_BROWSER=chrome
+```
+
+| Setting | Values | Default |
+|---|---|---|
+| `DEVDOCK_BROWSER` | `edge`, `chrome`, or `default` (your Windows default browser, in a normal tab) | `edge` |
+| `DEVDOCK_PORT` | A port number | `4280` |
+
+A variable that is already set in the shell overrides the file. If the browser
+does not start, DevDock opens the URL in your default browser.
