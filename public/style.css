@@ -193,6 +193,10 @@ dialog form > label:not(.check) { display: grid; gap: 5px; margin-bottom: 14px; 
 .chips { display: flex; flex-wrap: wrap; gap: 5px; font-weight: 400; }
 .chips button { font-family: var(--mono); font-size: 11.5px; padding: 2px 8px; border-radius: 99px; }
 .chips button.on { border-color: var(--accent); color: var(--blue); }
+.deps { border: 0; padding: 0; margin: 0 0 14px; }
+.deps legend { padding: 0; margin-bottom: 5px; font-weight: 600; }
+.deps-list { display: grid; gap: 3px; max-height: 140px; overflow-y: auto; margin-bottom: 5px; }
+.deps[hidden] { display: none; }
 .error { color: #ffa198; }
 .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 

@@ -105,6 +105,12 @@
         <small class="hint">Use this for scripts that don't reload themselves. node_modules, .git and build folders are ignored.</small>
       </label>
 
+      <fieldset id="deps-row" class="deps">
+        <legend>Restart all: wait for <span class="dim">(optional)</span></legend>
+        <div id="deps" class="deps-list"></div>
+        <small class="hint">On Restart all, this terminal starts after the ones you tick show their URL. Restart and Start on one terminal ignore this.</small>
+      </fieldset>
+
       <label class="check" id="start-row">
         <input type="checkbox" name="start" checked>
         <span>Start it now</span>

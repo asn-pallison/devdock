@@ -21,6 +21,11 @@ one click, and get the same set back the next time you launch.
 - **Extras:** optional restart-on-file-change, send a line to stdin, open a bash shell
   in the folder (Windows Terminal), open the folder in VS Code, drag to reorder, and
   Restart all / Stop all.
+- **Start order for Restart all:** in **Edit…**, tick the terminals that this one
+  waits for. Restart all stops every terminal, then starts each one after the
+  terminals it waits for show their URL. If a terminal shows no URL in 60 s, or
+  stops, the next terminal starts anyway. Restart and Start on one terminal do
+  not use this setting.
 
 ## Install
 

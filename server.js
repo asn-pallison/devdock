@@ -26,6 +26,7 @@ const LOG_MAX = 5 * 1024 * 1024;      // log file is rotated past this size
 const STOP_TIMEOUT_MS = 5000;         // SIGTERM grace before SIGKILL
 const WINDOW_CLOSE_GRACE_MS = 15000;  // survive a page reload without stopping
 const WATCH_DEBOUNCE_MS = 400;
+const READY_TIMEOUT_MS = 60000;       // Restart all: longest wait for a dependency's URL
 const WATCH_IGNORE = /(^|[\\/])(node_modules|\.git|dist|build|coverage|\.next|\.turbo|\.cache)([\\/]|$)/;
 
 const IS_WIN = process.platform === 'win32';
@@ -306,6 +307,69 @@ async function restart(id, reason) {
   start(id);
 }
 
+// Resolves when the run prints its URL, stops running, or the timeout ends.
+function whenReady(id, timeoutMs = READY_TIMEOUT_MS) {
+  const r = rt(id);
+  const began = Date.now();
+  return new Promise((resolve) => {
+    const poll = setInterval(() => {
+      const result = r.url ? 'ready' : !r.child ? 'stopped' : Date.now() - began > timeoutMs ? 'timeout' : null;
+      if (result) { clearInterval(poll); resolve(result); }
+    }, 200);
+  });
+}
+
+// Restart all: stop everything, then start each terminal after the terminals it
+// depends on print their URL. Terminals without dependencies start together.
+async function restartInOrder(ids) {
+  await Promise.all(ids.map((id) => stop(id)));
+  const inSet = new Set(ids);
+  const done = new Map();   // id -> promise that resolves once the terminal is started
+  const ready = new Map();  // id -> promise of its whenReady result, shared by dependents
+  const readyAfterStart = (id) => {
+    if (!ready.has(id)) ready.set(id, launch(id).then(() => whenReady(id)));
+    return ready.get(id);
+  };
+  const launch = (id) => {
+    if (done.has(id)) return done.get(id);
+    const p = (async () => {
+      const t = findTerminal(id);
+      const deps = (t?.dependsOn || []).filter((d) => inSet.has(d) && d !== id);
+      if (deps.length) {
+        const names = deps.map((d) => findTerminal(d)?.name || d).join(', ');
+        sysLine(id, `\n⏳ Waiting for ${names}`, 35);
+        const results = await Promise.all(deps.map(readyAfterStart));
+        deps.forEach((d, i) => {
+          if (results[i] !== 'ready') {
+            const why = results[i] === 'timeout' ? `showed no URL after ${READY_TIMEOUT_MS / 1000}s` : 'is not running';
+            sysLine(id, `⚠ ${findTerminal(d)?.name || d} ${why}. Starting anyway.`, 33);
+          }
+        });
+      }
+      sysLine(id, `\n↻ Restart all`, 35);
+      rt(id).restarts += 1;
+      start(id);
+    })();
+    done.set(id, p);
+    return p;
+  };
+  await Promise.all(ids.map(launch));
+}
+
+// True if `deps` lead back to `id` through other terminals' dependsOn.
+function makesCycle(id, deps) {
+  const seen = new Set();
+  const queue = [...deps];
+  while (queue.length) {
+    const d = queue.pop();
+    if (d === id) return true;
+    if (seen.has(d)) continue;
+    seen.add(d);
+    queue.push(...(findTerminal(d)?.dependsOn || []));
+  }
+  return false;
+}
+
 function setWanted(id, wanted) {
   const t = findTerminal(id);
   if (t && t.wantRunning !== wanted) {
@@ -526,7 +590,12 @@ function validateTerminal(body, existing = {}) {
     cwd: body.cwd !== undefined ? normalizeCwd(body.cwd) : existing.cwd,
     command: String(body.command ?? existing.command ?? '').trim(),
     watch: String(body.watch ?? existing.watch ?? '').trim(),
+    dependsOn: [...new Set(Array.isArray(body.dependsOn) ? body.dependsOn.map(String) : existing.dependsOn || [])]
+      .filter((d) => d !== existing.id && findTerminal(d)),
   };
+  if (existing.id && makesCycle(existing.id, t.dependsOn)) {
+    throw new Error('That would make a loop: a terminal it depends on already depends on it.');
+  }
   if (!t.cwd) throw new Error('Folder is required.');
   if (!t.command) throw new Error('Command is required.');
   if (!t.name) t.name = `${path.basename(t.cwd)} · ${t.command.replace(/^npm run /, '')}`;
@@ -581,7 +650,8 @@ async function route(req, res, url) {
   if (req.method === 'POST' && pathname === '/api/restart-all') {
     const ids = state.terminals.filter((t) => t.wantRunning || rt(t.id).child).map((t) => t.id);
     ids.forEach((id) => setWanted(id, true));
-    await Promise.all(ids.map((id) => restart(id)));
+    // Waiting for dependencies can take a while; the UI follows it through events.
+    restartInOrder(ids).catch((err) => console.error(`Restart all: ${err.message}`));
     return json(res, 200, { ok: true });
   }
 
@@ -620,6 +690,9 @@ async function route(req, res, url) {
     await stop(id);
     closeLog(id);
     state.terminals = state.terminals.filter((x) => x.id !== id);
+    for (const x of state.terminals) {
+      if (x.dependsOn?.includes(id)) x.dependsOn = x.dependsOn.filter((d) => d !== id);
+    }
     runtime.delete(id);
     save();
     fs.rm(path.join(LOG_DIR, `${id}.log`), { force: true }, () => {});
