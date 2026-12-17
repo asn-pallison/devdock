@@ -317,6 +317,17 @@ function openDialog(t) {
   form.name.value = t ? t.name : '';
   form.watch.value = t ? t.watch || '' : '';
   form.start.checked = true;
+  const others = ui.terminals.filter((x) => !t || x.id !== t.id);
+  const deps = new Set(t?.dependsOn || []);
+  $('#deps-row').hidden = others.length === 0;
+  $('#deps').replaceChildren(...others.map((x) => {
+    const row = document.createElement('label');
+    row.className = 'check';
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: x.id, checked: deps.has(x.id) });
+    const name = Object.assign(document.createElement('span'), { textContent: x.name });
+    row.append(box, name);
+    return row;
+  }));
   $('#dlg-error').hidden = true;
   $('#scripts').replaceChildren();
   $('#cwd-hint').textContent = '';
@@ -377,6 +388,7 @@ form.addEventListener('submit', async (e) => {
     command: form.command.value,
     name: form.name.value,
     watch: form.watch.value,
+    dependsOn: [...$('#deps').querySelectorAll('input:checked')].map((b) => b.value),
   };
   try {
     if (ui.editingId) {
