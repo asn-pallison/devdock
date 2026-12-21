@@ -38,6 +38,10 @@ bin/install-shortcut.sh     # adds "DevDock" to the Start Menu and Desktop
 The script copies the DevDock icon to `%LOCALAPPDATA%\DevDock`. To update the
 shortcuts or the icon, run the script again.
 
+To change the icon colors, edit `public/icon.svg`. Then run
+`python3 bin/make-icon.py` to make `public/icon.ico` again, and run
+`bin/install-shortcut.sh`.
+
 Then launch **DevDock** from the Start Menu. You can also run `bin/devdock.sh` from a
 WSL terminal.
 
