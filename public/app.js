@@ -437,8 +437,13 @@ $('#opt-stop-on-close').addEventListener('change', (e) =>
   api('POST', '/api/settings', { stopOnWindowClose: e.target.checked }).catch(showError));
 
 const more = $('#more');
-$('#btn-more').addEventListener('click', (e) => { e.stopPropagation(); more.hidden = !more.hidden; });
-document.addEventListener('click', () => { more.hidden = true; });
+const appMenu = $('#app-menu');
+$('#btn-more').addEventListener('click', (e) => { e.stopPropagation(); appMenu.hidden = true; more.hidden = !more.hidden; });
+$('#btn-app-menu').addEventListener('click', (e) => { e.stopPropagation(); more.hidden = true; appMenu.hidden = !appMenu.hidden; });
+// Keep the menu open when the checkbox is clicked, so the person sees it change.
+appMenu.addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', () => { more.hidden = true; appMenu.hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { more.hidden = true; appMenu.hidden = true; } });
 more.addEventListener('click', async (e) => {
   const action = e.target.dataset.act;
   const t = current();

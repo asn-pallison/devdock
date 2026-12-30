@@ -47,6 +47,9 @@ WSL terminal.
 
 ## Closing and quitting
 
+**Stop scripts when this window closes** and **Quit DevDock** are in the **⋯** menu
+beside the DevDock name, at the top of the sidebar.
+
 | You do | What happens |
 |---|---|
 | Close the window (with **Stop scripts when this window closes** on, the default) | After 15 s with no window open, scripts stop and DevDock exits. Next launch restarts them. |
