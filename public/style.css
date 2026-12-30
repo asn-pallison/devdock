@@ -106,7 +106,6 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 
 .bulk { display: flex; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--border); }
 .bulk button { flex: 1; }
-.side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
 .check { display: flex; gap: 8px; align-items: center; color: var(--dim); cursor: pointer; }
 .check input { width: auto; }
 
@@ -147,6 +146,8 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 }
 .menu-pop button { text-align: left; border: 0; background: transparent; padding: 7px 10px; }
 .menu-pop button:hover { background: #2a313c; }
+.menu-pop .menu-check { padding: 7px 10px; border-radius: 6px; }
+.menu-pop .menu-check:hover { background: #2a313c; }
 .menu-pop hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; width: 100%; }
 
 .terms { flex: 1; min-height: 0; position: relative; background: var(--bg); }

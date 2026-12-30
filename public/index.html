@@ -4,16 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DevDock</title>
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/xterm.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <aside class="sidebar">
     <header class="brand">
-      <img src="/icon.svg" alt="" width="22" height="22">
+      <img src="/icon.svg?v=2" alt="" width="22" height="22">
       <span>DevDock</span>
       <button id="btn-new" class="icon-btn" title="New terminal (Alt+N)" aria-label="New terminal">＋</button>
+      <div class="menu">
+        <button id="btn-app-menu" class="icon-btn" title="DevDock settings" aria-haspopup="true" aria-label="DevDock settings">⋯</button>
+        <div id="app-menu" class="menu-pop" hidden>
+          <label class="check menu-check">
+            <input type="checkbox" id="opt-stop-on-close">
+            <span>Stop scripts when this window closes</span>
+          </label>
+          <hr>
+          <button id="btn-quit" class="danger" title="Stop every script and exit. The next launch starts them again.">Quit DevDock</button>
+        </div>
+      </div>
     </header>
 
     <ul id="list" class="list"></ul>
@@ -23,13 +34,6 @@
       <button id="btn-stop-all" class="ghost">■ Stop all</button>
     </div>
 
-    <footer class="side-foot">
-      <label class="check">
-        <input type="checkbox" id="opt-stop-on-close">
-        <span>Stop scripts when this window closes</span>
-      </label>
-      <button id="btn-quit" class="ghost danger">Quit DevDock</button>
-    </footer>
   </aside>
 
   <main class="main">
